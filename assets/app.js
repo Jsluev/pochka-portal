@@ -88,10 +88,6 @@
     if (burger && nav) {
       burger.setAttribute('aria-expanded', 'false');
       burger.setAttribute('aria-controls', 'mainNav');
-      var burgerLabel = document.getElementById('burgerLabel');
-      if (burgerLabel) {
-        burgerLabel.addEventListener('click', function () { burger.click(); });
-      }
 
       var subnav = document.querySelector('.subnav');
       if (subnav) {
@@ -121,6 +117,14 @@
       nav.addEventListener('click', function (e) {
         if (e.target.closest('a')) setMenu(false);
       });
+      document.addEventListener('click', function (e) {
+        if (!nav.classList.contains('is-open')) return;
+        if (nav.contains(e.target) || burger.contains(e.target)) return;
+        setMenu(false);
+      });
+      window.addEventListener('resize', function () {
+        if (window.innerWidth > 1180 && nav.classList.contains('is-open')) setMenu(false);
+      }, { passive: true });
       document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape' && nav.classList.contains('is-open')) {
           setMenu(false);
