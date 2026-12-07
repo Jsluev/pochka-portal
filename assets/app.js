@@ -1,5 +1,5 @@
 /* ============================================================
-   «почка» — интерактив портала фонда «Настенька»
+   «Про почки» — интерактив портала фонда «Настенька»
    ============================================================ */
 (function () {
   'use strict';
@@ -132,6 +132,53 @@
         }
       });
     }
+
+    /* ---------- Подменю-якоря: подсветка текущего блока ---------- */
+    $$('.subnav--anchors').forEach(function (bar) {
+      var links = $$('a[href^="#"]', bar);
+      var targets = links.map(function (l) {
+        return document.querySelector(l.getAttribute('href'));
+      }).filter(Boolean);
+      if (!targets.length) return;
+
+      var activate = function (id) {
+        links.forEach(function (l) {
+          var on = l.getAttribute('href') === '#' + id;
+          l.classList.toggle('is-active', on);
+          if (on) l.setAttribute('aria-current', 'location');
+          else l.removeAttribute('aria-current');
+        });
+      };
+
+      var update = function () {
+        var headerH = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--header-h'), 10) || 74;
+        var line = headerH + 80;
+        var current = targets[0];
+        targets.forEach(function (t) {
+          if (t.getBoundingClientRect().top <= line) current = t;
+        });
+        activate(current.id);
+      };
+
+      var ticking = false;
+      var onScroll = function () {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(function () { update(); ticking = false; });
+      };
+
+      links.forEach(function (l) {
+        l.addEventListener('click', function () { activate(l.getAttribute('href').slice(1)); });
+      });
+
+      if (location.hash && bar.querySelector('a[href="' + location.hash + '"]')) {
+        activate(location.hash.slice(1));
+      } else {
+        update();
+      }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', update);
+    });
 
     /* ---------- Табы ---------- */
     $$('[data-tabs]').forEach(function (group) {
